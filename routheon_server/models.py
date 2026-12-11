@@ -10,6 +10,8 @@ from collections.abc import Mapping, MutableMapping
 from concurrent.futures import Future, ThreadPoolExecutor
 from typing import TypedDict
 
+logger = logging.getLogger(__name__)
+
 
 class DataItem(TypedDict, total=False):
     """Representation of a /v1/models data entry."""
@@ -40,15 +42,15 @@ def fetch_models_payload(url: str, mapping_timeout: int) -> ModelsResponse:
         ) as response:  # nosec - URLs controlled via Traefik mappings
             return json.load(response)
     except urllib.error.URLError as exc:
-        logging.info(
+        logger.info(
             "URL not available for %s, server probably down. (URLError: %s)", url, exc
         )
         return {}
     except json.JSONDecodeError as exc:
-        logging.error("JSONDecodeError from %s: %s", url, exc)
+        logger.error("JSONDecodeError from %s: %s", url, exc)
         return {}
-    except Exception as exc:  # pylint: disable=broad-except
-        logging.error("Unexpected error fetching %s: %s", url, exc)
+    except Exception as exc:  # noqa: BLE001  # pylint: disable=broad-except
+        logger.error("Unexpected error fetching %s: %s", url, exc)
         return {}
 
 
@@ -78,8 +80,8 @@ def aggregate_all(urls: list[str], mapping_timeout: int) -> ModelsResponse:
         for future, url in futures.items():
             try:
                 payload: ModelsResponse = future.result()
-            except Exception as exc:  # pylint: disable=broad-except
-                logging.error("Error fetching models from %s: %s", url, exc)
+            except Exception as exc:  # noqa: BLE001  # pylint: disable=broad-except
+                logger.error("Error fetching models from %s: %s", url, exc)
                 continue
 
             if not payload:

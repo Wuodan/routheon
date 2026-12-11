@@ -11,6 +11,8 @@ from dataclasses import dataclass, field
 import psutil
 import yaml
 
+logger = logging.getLogger(__name__)
+
 StatsPayload = dict[str, object]
 
 
@@ -144,8 +146,8 @@ def _collect_raw_stats() -> StatsPayload:
             },
             "processes": {"count": process_count},
         }
-    except Exception as exc:  # pylint: disable=broad-except
-        logging.error("Error collecting system stats: %s", exc)
+    except Exception as exc:  # noqa: BLE001  # pylint: disable=broad-except
+        logger.error("Error collecting system stats: %s", exc)
         return {
             "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "error": f"Failed to collect system stats: {exc}",
@@ -159,13 +161,13 @@ def load_stats_config(path: str) -> StatsConfig | None:
         with open(path, encoding="utf-8") as file:
             raw_config = yaml.safe_load(file) or {}
     except FileNotFoundError:
-        logging.warning("Stats config file not found: %s", path)
+        logger.warning("Stats config file not found: %s", path)
         return None
     except yaml.YAMLError as exc:
-        logging.error("Failed to parse stats config file %s: %s", path, exc)
+        logger.error("Failed to parse stats config file %s: %s", path, exc)
         return None
     except OSError as exc:
-        logging.error("Error reading stats config file %s: %s", path, exc)
+        logger.error("Error reading stats config file %s: %s", path, exc)
         return None
 
     enabled_sections_raw = raw_config.get("enabled_sections")
@@ -174,12 +176,12 @@ def load_stats_config(path: str) -> StatsConfig | None:
     allowed_sections: set[str] | None = None
     if enabled_sections_raw is not None:
         if not isinstance(enabled_sections_raw, list):
-            logging.error("enabled_sections must be a list in %s", path)
+            logger.error("enabled_sections must be a list in %s", path)
             return None
         allowed_sections = {str(item) for item in enabled_sections_raw}
 
     if not isinstance(enabled_fields_raw, dict):
-        logging.error("enabled_fields must be a mapping in %s", path)
+        logger.error("enabled_fields must be a mapping in %s", path)
         return None
 
     field_map: dict[str, set[str]] = {}
@@ -188,14 +190,14 @@ def load_stats_config(path: str) -> StatsConfig | None:
             field_map[str(section)] = set()
             continue
         if not isinstance(fields, list):
-            logging.error(
+            logger.error(
                 "enabled_fields.%s must be a list in %s", section, path
             )
             continue
         field_map[str(section)] = {str(f) for f in fields}
 
     if allowed_sections is None and not field_map:
-        logging.warning(
+        logger.warning(
             "Stats config %s does not limit any sections or fields; ignoring.", path
         )
         return None

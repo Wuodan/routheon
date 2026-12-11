@@ -17,8 +17,7 @@ def _run_script(args: list[str], cwd: Path) -> subprocess.CompletedProcess[str]:
         command,
         cwd=cwd,
         text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
         check=False,
     )
 

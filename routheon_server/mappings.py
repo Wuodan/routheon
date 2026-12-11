@@ -9,6 +9,8 @@ from re import Pattern
 
 import yaml
 
+logger = logging.getLogger(__name__)
+
 
 def urls_from_mapping(path: str) -> list[str]:
     """Extract backend URLs from a single Traefik mapping yaml file."""
@@ -23,10 +25,10 @@ def urls_from_mapping(path: str) -> list[str]:
             for server in service["loadBalancer"]["servers"]
         ]
     except KeyError as exc:
-        logging.error("KeyError in urls_from_mapping for %s: %s", path, exc)
+        logger.error("KeyError in urls_from_mapping for %s: %s", path, exc)
         return []
-    except Exception as exc:  # pylint: disable=broad-except
-        logging.error("Unexpected error in urls_from_mapping for %s: %s", path, exc)
+    except Exception as exc:  # noqa: BLE001  # pylint: disable=broad-except
+        logger.error("Unexpected error in urls_from_mapping for %s: %s", path, exc)
         return []
 
 

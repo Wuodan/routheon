@@ -14,6 +14,8 @@ from .stats import StatsCollector, load_stats_config
 
 JsonDict = dict[str, object]
 
+logger = logging.getLogger(__name__)
+
 
 def _json_bytes(payload: JsonDict) -> bytes:
     return json.dumps(payload).encode("utf-8")
@@ -48,7 +50,7 @@ class RequestHandler(BaseHTTPRequestHandler):
     def log_message(self, fmt: str, *args: object) -> None:
         """Route BaseHTTPRequestHandler logs through logging module."""
 
-        logging.info("%s - %s", self.address_string(), fmt % args)
+        logger.info("%s - %s", self.address_string(), fmt % args)
 
 
 def run_server(config: ServerConfig) -> None:
@@ -69,5 +71,5 @@ def run_server(config: ServerConfig) -> None:
     handler_class.stats_collector = StatsCollector(config=stats_config)
 
     httpd: HTTPServer = HTTPServer((config.host, config.port), handler_class)
-    logging.info("Starting routheon-server on %s:%s", config.host, config.port)
+    logger.info("Starting routheon-server on %s:%s", config.host, config.port)
     httpd.serve_forever()
