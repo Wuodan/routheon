@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 name = "routheon-server"
 description = "Expose OpenAI-compatible /v1/models aggregation plus /stats host metrics behind Traefik."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { text = "Apache-2.0" }
 dependencies = [
     "psutil",
