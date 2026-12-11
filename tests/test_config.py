@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import List
-
 import pytest
 
 from routheon_server.config import ServerConfig, parse_args
@@ -25,7 +23,7 @@ def test_parse_args_defaults() -> None:
 def test_parse_args_overrides() -> None:
     """Ensure CLI overrides are parsed correctly."""
 
-    argv: List[str] = [
+    argv: list[str] = [
         "--mappings",
         "/tmp/mappings",
         "--host",

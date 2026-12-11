@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import List, Set
-
 import pytest
 
 from routheon_server.aggregator import ModelAggregator
@@ -13,15 +11,15 @@ from routheon_server.models import ModelsResponse
 def test_model_aggregator_get_models(monkeypatch: pytest.MonkeyPatch) -> None:
     """ModelAggregator should discover and aggregate models."""
 
-    discovered_urls: Set[str] = {"http://one", "http://two"}
+    discovered_urls: set[str] = {"http://one", "http://two"}
     expected_payload: ModelsResponse = {"models": [], "data": []}
 
-    def fake_discover(mappings_dir: str, skip_patterns: List[str]) -> Set[str]:
+    def fake_discover(mappings_dir: str, skip_patterns: list[str]) -> set[str]:
         assert mappings_dir == "/tmp/mappings"
         assert skip_patterns == ["skip-this.yml"]
         return discovered_urls
 
-    def fake_aggregate(urls: List[str], timeout: int) -> ModelsResponse:
+    def fake_aggregate(urls: list[str], timeout: int) -> ModelsResponse:
         assert urls == ["http://one", "http://two"]
         assert timeout == 3
         return expected_payload

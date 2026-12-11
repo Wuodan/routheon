@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import List
-
 import pytest
 
 from routheon_server.cli import main, run
@@ -13,7 +11,7 @@ from routheon_server.config import ServerConfig
 def test_run_invokes_dependencies(monkeypatch: pytest.MonkeyPatch) -> None:
     """run should configure logging then start server."""
 
-    calls: List[str] = []
+    calls: list[str] = []
     config = ServerConfig(
         mappings="/tmp",
         host="127.0.0.1",
@@ -50,11 +48,11 @@ def test_main_parses_arguments(monkeypatch: pytest.MonkeyPatch) -> None:
         stats_config_file=None,
     )
 
-    def fake_parse(argv: List[str] | None) -> ServerConfig:
+    def fake_parse(argv: list[str] | None) -> ServerConfig:
         assert argv == ["--port", "8081"]
         return config
 
-    called: List[ServerConfig] = []
+    called: list[ServerConfig] = []
 
     def fake_run(conf: ServerConfig) -> None:
         called.append(conf)

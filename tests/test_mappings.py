@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import List, Set
 
 import pytest
 
@@ -32,7 +31,7 @@ def test_urls_from_mapping_success(tmp_path: Path) -> None:
 """,
     )
 
-    urls: List[str] = urls_from_mapping(str(mapping_path))
+    urls: list[str] = urls_from_mapping(str(mapping_path))
     assert urls == ["http://one", "http://two"]
 
 
@@ -41,7 +40,7 @@ def test_urls_from_mapping_handles_missing_keys(tmp_path: Path) -> None:
 
     mapping_path: Path = tmp_path / "bad.yml"
     mapping_path.write_text("{}", encoding="utf-8")
-    urls: List[str] = urls_from_mapping(str(mapping_path))
+    urls: list[str] = urls_from_mapping(str(mapping_path))
     assert urls == []
 
 
@@ -74,7 +73,7 @@ def test_discover_backend_urls_filters(
     )
     (mappings_dir / "not-a-yaml.txt").write_text("ignored", encoding="utf-8")
 
-    urls: Set[str] = discover_backend_urls(
+    urls: set[str] = discover_backend_urls(
         mappings_dir=str(mappings_dir),
         skip_patterns=["skip-.*"],
     )

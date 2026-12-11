@@ -5,14 +5,14 @@ from __future__ import annotations
 import json
 import logging
 from http.server import BaseHTTPRequestHandler, HTTPServer
-from typing import ClassVar, Dict, Type
+from typing import ClassVar
 
 from .aggregator import ModelAggregator
 from .config import ServerConfig
 from .models import ModelsResponse
 from .stats import StatsCollector, load_stats_config
 
-JsonDict = Dict[str, object]
+JsonDict = dict[str, object]
 
 
 def _json_bytes(payload: JsonDict) -> bytes:
@@ -34,7 +34,7 @@ class RequestHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def do_GET(self) -> None:  # noqa: N802 - required by BaseHTTPRequestHandler
+    def do_GET(self) -> None:
         if self.path == "/v1/models":
             payload: ModelsResponse = self.model_aggregator.get_models()
             self._write_json(payload)
@@ -45,7 +45,7 @@ class RequestHandler(BaseHTTPRequestHandler):
             self.send_response(404)
             self.end_headers()
 
-    def log_message(self, fmt: str, *args: object) -> None:  # noqa: D401
+    def log_message(self, fmt: str, *args: object) -> None:
         """Route BaseHTTPRequestHandler logs through logging module."""
 
         logging.info("%s - %s", self.address_string(), fmt % args)
@@ -54,7 +54,7 @@ class RequestHandler(BaseHTTPRequestHandler):
 def run_server(config: ServerConfig) -> None:
     """Instantiate and start the HTTP server."""
 
-    handler_class: Type[RequestHandler] = RequestHandler
+    handler_class: type[RequestHandler] = RequestHandler
     handler_class.server_config = config
     handler_class.model_aggregator = ModelAggregator(
         mappings_dir=config.mappings,

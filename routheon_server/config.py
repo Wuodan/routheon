@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass
-from typing import List, Optional
 
 
 @dataclass(slots=True)
@@ -14,13 +13,13 @@ class ServerConfig:
     mappings: str
     host: str
     port: int
-    skip_mapping: List[str]
+    skip_mapping: list[str]
     mapping_timeout: int
     log_level: str
-    stats_config_file: Optional[str]
+    stats_config_file: str | None
 
 
-def parse_args(argv: Optional[List[str]] = None) -> ServerConfig:
+def parse_args(argv: list[str] | None = None) -> ServerConfig:
     """Parse CLI arguments and return a ServerConfig."""
 
     parser = argparse.ArgumentParser(
@@ -65,7 +64,7 @@ def parse_args(argv: Optional[List[str]] = None) -> ServerConfig:
         help="Path to YAML file controlling which /stats fields to expose",
     )
     args = parser.parse_args(argv)
-    skip_mapping: List[str] = list(args.skip_mapping or [])
+    skip_mapping: list[str] = list(args.skip_mapping or [])
 
     return ServerConfig(
         mappings=args.mappings,

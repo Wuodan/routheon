@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-from typing import List
 
 import pytest
 
@@ -14,7 +13,7 @@ def _reset_root_logger() -> None:
     """Clear root logger handlers to allow reconfiguration."""
 
     root_logger = logging.getLogger()
-    handlers: List[logging.Handler] = list(root_logger.handlers)
+    handlers: list[logging.Handler] = list(root_logger.handlers)
     for handler in handlers:
         root_logger.removeHandler(handler)
     root_logger.setLevel(logging.NOTSET)

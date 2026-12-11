@@ -4,17 +4,15 @@ from __future__ import annotations
 
 import subprocess
 from pathlib import Path
-from typing import List
-
 
 REPO_ROOT: Path = Path(__file__).resolve().parent.parent
 SCRIPT_PATH: Path = REPO_ROOT / "traefik" / "create-mapping" / "create-mapping.sh"
 
 
-def _run_script(args: List[str], cwd: Path) -> subprocess.CompletedProcess[str]:
+def _run_script(args: list[str], cwd: Path) -> subprocess.CompletedProcess[str]:
     """Execute the shell script with the given arguments."""
 
-    command: List[str] = ["bash", str(SCRIPT_PATH), *args]
+    command: list[str] = ["bash", str(SCRIPT_PATH), *args]
     return subprocess.run(
         command,
         cwd=cwd,
@@ -75,5 +73,5 @@ def test_create_mapping_generates_and_rotates(tmp_path: Path) -> None:
     assert 'service: new_service' in contents
     assert 'url: "http://127.0.0.1:8011"' in contents
 
-    backups: List[Path] = list(mappings_dir.glob("old.yml.bak.*"))
+    backups: list[Path] = list(mappings_dir.glob("old.yml.bak.*"))
     assert backups, "Expected rotated backup file to exist"

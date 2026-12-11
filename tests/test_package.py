@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import runpy
-from typing import List
 
 import pytest
 
@@ -13,16 +12,16 @@ import routheon_server
 def test_package_all() -> None:
     """Ensure routheon_server exposes expected symbols."""
 
-    exported: List[str] = list(routheon_server.__all__)
+    exported: list[str] = list(routheon_server.__all__)
     assert exported == ["ServerConfig", "main"]
 
 
 def test_module_main_executes(monkeypatch: pytest.MonkeyPatch) -> None:
     """python -m routheon_server should invoke cli.main."""
 
-    calls: List[List[str] | None] = []
+    calls: list[list[str] | None] = []
 
-    def fake_main(argv: List[str] | None = None) -> None:
+    def fake_main(argv: list[str] | None = None) -> None:
         calls.append(argv)
 
     monkeypatch.setattr("routheon_server.cli.main", fake_main)

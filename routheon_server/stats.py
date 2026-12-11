@@ -5,22 +5,21 @@ from __future__ import annotations
 import logging
 import platform
 import time
+from collections.abc import Mapping, MutableMapping
 from dataclasses import dataclass, field
-from typing import Dict, List, Mapping, MutableMapping, Optional, Set
 
 import psutil
 import yaml
 
-
-StatsPayload = Dict[str, object]
+StatsPayload = dict[str, object]
 
 
 @dataclass(slots=True, frozen=True)
 class StatsConfig:
     """Defines which sections and fields should be retained in /stats."""
 
-    enabled_sections: Optional[Set[str]] = None
-    enabled_fields: Mapping[str, Set[str]] = field(default_factory=dict)
+    enabled_sections: set[str] | None = None
+    enabled_fields: Mapping[str, set[str]] = field(default_factory=dict)
 
     def apply(self, stats: StatsPayload) -> StatsPayload:
         filtered: MutableMapping[str, object]
@@ -47,7 +46,7 @@ class StatsConfig:
 class StatsCollector:
     """Collects system stats and applies an optional configuration."""
 
-    config: Optional[StatsConfig] = None
+    config: StatsConfig | None = None
 
     def collect(self) -> StatsPayload:
         stats = _collect_raw_stats()
@@ -68,7 +67,7 @@ def _collect_raw_stats() -> StatsPayload:
         core_count_logical_val = (
             int(cpu_count_logical) if cpu_count_logical is not None else 0
         )
-        load_avg: List[float] = (
+        load_avg: list[float] = (
             list(psutil.getloadavg()) if hasattr(psutil, "getloadavg") else [0.0] * 3
         )
 
@@ -153,7 +152,7 @@ def _collect_raw_stats() -> StatsPayload:
         }
 
 
-def load_stats_config(path: str) -> Optional[StatsConfig]:
+def load_stats_config(path: str) -> StatsConfig | None:
     """Load stats configuration from YAML."""
 
     try:
@@ -172,7 +171,7 @@ def load_stats_config(path: str) -> Optional[StatsConfig]:
     enabled_sections_raw = raw_config.get("enabled_sections")
     enabled_fields_raw = raw_config.get("enabled_fields", {})
 
-    allowed_sections: Optional[Set[str]] = None
+    allowed_sections: set[str] | None = None
     if enabled_sections_raw is not None:
         if not isinstance(enabled_sections_raw, list):
             logging.error("enabled_sections must be a list in %s", path)
@@ -183,7 +182,7 @@ def load_stats_config(path: str) -> Optional[StatsConfig]:
         logging.error("enabled_fields must be a mapping in %s", path)
         return None
 
-    field_map: Dict[str, Set[str]] = {}
+    field_map: dict[str, set[str]] = {}
     for section, fields in enabled_fields_raw.items():
         if fields is None:
             field_map[str(section)] = set()

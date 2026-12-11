@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import io
-from typing import Dict, Tuple, Type, cast
+from typing import cast
 
 import pytest
 
@@ -16,7 +16,7 @@ from routheon_server.stats import StatsCollector
 def test_json_bytes() -> None:
     """_json_bytes should encode JSON as UTF-8."""
 
-    payload: Dict[str, object] = {"a": 1}
+    payload: dict[str, object] = {"a": 1}
     assert _json_bytes(payload) == b'{"a": 1}'
 
 
@@ -24,11 +24,11 @@ def test_request_handler_do_get_models() -> None:
     """RequestHandler should return aggregated models."""
 
     class DummyAggregator:
-        def get_models(self) -> Dict[str, object]:
+        def get_models(self) -> dict[str, object]:
             return {"models": []}
 
     class DummyStats:
-        def collect(self) -> Dict[str, object]:
+        def collect(self) -> dict[str, object]:
             return {"stats": True}
 
     handler = RequestHandler.__new__(RequestHandler)
@@ -45,8 +45,8 @@ def test_request_handler_do_get_models() -> None:
         stats_config_file=None,
     )
 
-    responses: Dict[str, int] = {}
-    headers: Dict[str, str] = {}
+    responses: dict[str, int] = {}
+    headers: dict[str, str] = {}
     body_stream = io.BytesIO()
 
     def send_response(status: int) -> None:
@@ -83,13 +83,13 @@ def test_request_handler_do_get_models() -> None:
 def test_run_server_configures_dependencies(monkeypatch: pytest.MonkeyPatch) -> None:
     """run_server should configure handler dependencies and start HTTP server."""
 
-    captured: Dict[str, object] = {}
+    captured: dict[str, object] = {}
 
     class DummyHTTPServer:
         def __init__(
             self,
-            address: Tuple[str, int],
-            handler_cls: Type[RequestHandler],
+            address: tuple[str, int],
+            handler_cls: type[RequestHandler],
         ) -> None:
             captured["address"] = address
             captured["handler"] = handler_cls

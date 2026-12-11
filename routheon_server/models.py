@@ -6,8 +6,9 @@ import json
 import logging
 import urllib.error
 import urllib.request
+from collections.abc import Mapping, MutableMapping
 from concurrent.futures import Future, ThreadPoolExecutor
-from typing import Dict, List, Mapping, MutableMapping, Optional, TypedDict
+from typing import TypedDict
 
 
 class DataItem(TypedDict, total=False):
@@ -26,8 +27,8 @@ class ModelItem(TypedDict, total=False):
 class ModelsResponse(TypedDict, total=False):
     """Payload returned by /v1/models aggregation."""
 
-    models: List[ModelItem]
-    data: List[DataItem]
+    models: list[ModelItem]
+    data: list[DataItem]
 
 
 def fetch_models_payload(url: str, mapping_timeout: int) -> ModelsResponse:
@@ -51,7 +52,7 @@ def fetch_models_payload(url: str, mapping_timeout: int) -> ModelsResponse:
         return {}
 
 
-def normalize_model_id(model_entry: Mapping[str, object]) -> Optional[str]:
+def normalize_model_id(model_entry: Mapping[str, object]) -> str | None:
     """Get the model's id string from a 'models' entry."""
 
     if not isinstance(model_entry, Mapping):
@@ -63,14 +64,14 @@ def normalize_model_id(model_entry: Mapping[str, object]) -> Optional[str]:
     return None
 
 
-def aggregate_all(urls: List[str], mapping_timeout: int) -> ModelsResponse:
+def aggregate_all(urls: list[str], mapping_timeout: int) -> ModelsResponse:
     """Fetch /v1/models from all URLs and merge the payloads."""
 
     data_map: MutableMapping[str, DataItem] = {}
     models_map: MutableMapping[str, ModelItem] = {}
 
     with ThreadPoolExecutor() as executor:
-        futures: Dict[Future[ModelsResponse], str] = {
+        futures: dict[Future[ModelsResponse], str] = {
             executor.submit(fetch_models_payload, url, mapping_timeout): url
             for url in urls
         }
@@ -96,10 +97,10 @@ def aggregate_all(urls: List[str], mapping_timeout: int) -> ModelsResponse:
 
     # align indexes
     all_ids = sorted(set(data_map.keys()) | set(models_map.keys()))
-    aligned_data: List[DataItem] = [
+    aligned_data: list[DataItem] = [
         data_map.get(model_id, {"id": model_id}) for model_id in all_ids
     ]
-    aligned_models: List[ModelItem] = [
+    aligned_models: list[ModelItem] = [
         models_map.get(model_id, {"model": model_id, "name": model_id})
         for model_id in all_ids
     ]

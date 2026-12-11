@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import io
 import json
-from typing import Dict, Optional
 from urllib.error import URLError
 
 import pytest
@@ -20,7 +19,7 @@ from routheon_server.models import (
 class _FakeResponse:
     """Context manager emulating urllib response."""
 
-    def __init__(self, payload: Dict[str, object]) -> None:
+    def __init__(self, payload: dict[str, object]) -> None:
         self._stream = io.StringIO(json.dumps(payload))
 
     def __enter__(self) -> io.StringIO:
@@ -67,7 +66,7 @@ def test_fetch_models_payload_network_error(monkeypatch: pytest.MonkeyPatch) -> 
         ({}, None),
     ],
 )
-def test_normalize_model_id(entry: object, expected: Optional[str]) -> None:
+def test_normalize_model_id(entry: object, expected: str | None) -> None:
     """normalize_model_id should prioritise 'model' then 'name'."""
 
     assert normalize_model_id(entry) == expected
@@ -76,7 +75,7 @@ def test_normalize_model_id(entry: object, expected: Optional[str]) -> None:
 def test_aggregate_all_merges_unique_ids(monkeypatch: pytest.MonkeyPatch) -> None:
     """aggregate_all should align ids across models and data."""
 
-    responses: Dict[str, ModelsResponse] = {
+    responses: dict[str, ModelsResponse] = {
         "http://one": {
             "models": [{"model": "a", "name": "A"}],
             "data": [{"id": "a"}],
@@ -107,7 +106,7 @@ def test_aggregate_all_merges_unique_ids(monkeypatch: pytest.MonkeyPatch) -> Non
 def test_aggregate_all_handles_fetch_errors(monkeypatch: pytest.MonkeyPatch) -> None:
     """aggregate_all should continue when fetch raises."""
 
-    call_count: Dict[str, int] = {"calls": 0}
+    call_count: dict[str, int] = {"calls": 0}
 
     def fake_fetch(url: str, timeout: int) -> ModelsResponse:
         call_count["calls"] += 1

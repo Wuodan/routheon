@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import List, Optional
-
 from .config import ServerConfig, parse_args
 from .logging_setup import configure_logging
 from .server import run_server
@@ -16,7 +14,7 @@ def run(config: ServerConfig) -> None:
     run_server(config)
 
 
-def main(argv: Optional[List[str]] = None) -> None:
+def main(argv: list[str] | None = None) -> None:
     """CLI entrypoint."""
 
     config = parse_args(argv)

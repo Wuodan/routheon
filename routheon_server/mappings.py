@@ -5,12 +5,12 @@ from __future__ import annotations
 import logging
 import os
 import re
-from typing import List, Pattern, Set
+from re import Pattern
 
 import yaml
 
 
-def urls_from_mapping(path: str) -> List[str]:
+def urls_from_mapping(path: str) -> list[str]:
     """Extract backend URLs from a single Traefik mapping yaml file."""
 
     with open(path, encoding="utf-8") as file:
@@ -32,12 +32,12 @@ def urls_from_mapping(path: str) -> List[str]:
 
 def discover_backend_urls(
     mappings_dir: str,
-    skip_patterns: List[str],
-) -> Set[str]:
+    skip_patterns: list[str],
+) -> set[str]:
     """Collect all unique backend URLs from mapping files."""
 
-    skip_regexes: List[Pattern[str]] = [re.compile(pattern) for pattern in skip_patterns]
-    urls: Set[str] = set()
+    skip_regexes: list[Pattern[str]] = [re.compile(pattern) for pattern in skip_patterns]
+    urls: set[str] = set()
     for file_name in os.listdir(mappings_dir):
         if not file_name.endswith((".yml", ".yaml")):
             continue
